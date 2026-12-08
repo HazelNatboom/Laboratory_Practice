@@ -1,0 +1,452 @@
+ARM GAS  C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"it_handlers.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/it_handlers.c"
+  20              		.section	.text.SysTick_Handler,"ax",%progbits
+  21              		.align	1
+  22              		.global	SysTick_Handler
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	SysTick_Handler:
+  28              	.LFB130:
+   1:Core/Src/it_handlers.c **** #include "main.h"
+   2:Core/Src/it_handlers.c **** 
+   3:Core/Src/it_handlers.c **** // Время последнего принятого нажатия для каждой из 3 к�
+   4:Core/Src/it_handlers.c **** static uint32_t last_btn_tick[3] = {0U, 0U, 0U};
+   5:Core/Src/it_handlers.c **** 
+   6:Core/Src/it_handlers.c **** void SysTick_Handler(void)
+   7:Core/Src/it_handlers.c **** {
+  29              		.loc 1 7 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+   8:Core/Src/it_handlers.c ****     SystemTickMs++;
+  34              		.loc 1 8 5 view .LVU1
+  35              		.loc 1 8 17 is_stmt 0 view .LVU2
+  36 0000 024A     		ldr	r2, .L2
+  37 0002 1368     		ldr	r3, [r2]
+  38 0004 0133     		adds	r3, r3, #1
+  39 0006 1360     		str	r3, [r2]
+   9:Core/Src/it_handlers.c **** }
+  40              		.loc 1 9 1 view .LVU3
+  41 0008 7047     		bx	lr
+  42              	.L3:
+  43 000a 00BF     		.align	2
+  44              	.L2:
+  45 000c 00000000 		.word	SystemTickMs
+  46              		.cfi_endproc
+  47              	.LFE130:
+  49              		.section	.text.EXTI9_5_IRQHandler,"ax",%progbits
+  50              		.align	1
+ARM GAS  C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s 			page 2
+
+
+  51              		.global	EXTI9_5_IRQHandler
+  52              		.syntax unified
+  53              		.thumb
+  54              		.thumb_func
+  56              	EXTI9_5_IRQHandler:
+  57              	.LFB131:
+  10:Core/Src/it_handlers.c **** 
+  11:Core/Src/it_handlers.c **** /* Линии 5..9:
+  12:Core/Src/it_handlers.c ****  * Кнопка 1 (PF7, EXTI7): циклическое переключение режимов 1 <-
+  13:Core/Src/it_handlers.c ****  * Кнопка 2 (PF9, EXTI9): смена частоты (Режим 1: 0.6/2.2/3 Гц; Режим
+  14:Core/Src/it_handlers.c ****  */
+  15:Core/Src/it_handlers.c **** void EXTI9_5_IRQHandler(void)
+  16:Core/Src/it_handlers.c **** {
+  58              		.loc 1 16 1 is_stmt 1 view -0
+  59              		.cfi_startproc
+  60              		@ args = 0, pretend = 0, frame = 0
+  61              		@ frame_needed = 0, uses_anonymous_args = 0
+  62              		@ link register save eliminated.
+  17:Core/Src/it_handlers.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR7) != RESET) {
+  63              		.loc 1 17 5 view .LVU5
+  64              		.loc 1 17 9 is_stmt 0 view .LVU6
+  65 0000 314B     		ldr	r3, .L13
+  66 0002 5B69     		ldr	r3, [r3, #20]
+  67              		.loc 1 17 8 view .LVU7
+  68 0004 13F0800F 		tst	r3, #128
+  69 0008 1CD0     		beq	.L5
+  18:Core/Src/it_handlers.c ****         WRITE_REG(EXTI->PR, EXTI_PR_PR7);
+  70              		.loc 1 18 9 is_stmt 1 view .LVU8
+  71 000a 2F4B     		ldr	r3, .L13
+  72 000c 8022     		movs	r2, #128
+  73 000e 5A61     		str	r2, [r3, #20]
+  19:Core/Src/it_handlers.c **** 
+  20:Core/Src/it_handlers.c ****         if ((SystemTickMs - last_btn_tick[0]) >= DELAY_BUTTON_FILTER) {
+  74              		.loc 1 20 9 view .LVU9
+  75              		.loc 1 20 27 is_stmt 0 view .LVU10
+  76 0010 2E4B     		ldr	r3, .L13+4
+  77 0012 1B68     		ldr	r3, [r3]
+  78              		.loc 1 20 42 view .LVU11
+  79 0014 2E4A     		ldr	r2, .L13+8
+  80 0016 1268     		ldr	r2, [r2]
+  81              		.loc 1 20 27 view .LVU12
+  82 0018 9B1A     		subs	r3, r3, r2
+  83              		.loc 1 20 12 view .LVU13
+  84 001a C72B     		cmp	r3, #199
+  85 001c 12D9     		bls	.L5
+  21:Core/Src/it_handlers.c ****             if (READ_BIT(GPIOF->IDR, (1UL << 7)) == RESET) {
+  86              		.loc 1 21 13 is_stmt 1 view .LVU14
+  87              		.loc 1 21 17 is_stmt 0 view .LVU15
+  88 001e 2D4B     		ldr	r3, .L13+12
+  89 0020 1B69     		ldr	r3, [r3, #16]
+  90              		.loc 1 21 16 view .LVU16
+  91 0022 13F0800F 		tst	r3, #128
+  92 0026 0DD1     		bne	.L5
+  22:Core/Src/it_handlers.c ****                 last_btn_tick[0] = SystemTickMs;
+  93              		.loc 1 22 17 is_stmt 1 view .LVU17
+  94              		.loc 1 22 34 is_stmt 0 view .LVU18
+  95 0028 284B     		ldr	r3, .L13+4
+ARM GAS  C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s 			page 3
+
+
+  96 002a 1A68     		ldr	r2, [r3]
+  97 002c 284B     		ldr	r3, .L13+8
+  98 002e 1A60     		str	r2, [r3]
+  23:Core/Src/it_handlers.c ****                 CurrentMode = (CurrentMode == MODE_1) ? MODE_2 : MODE_1;
+  99              		.loc 1 23 17 is_stmt 1 view .LVU19
+ 100              		.loc 1 23 44 is_stmt 0 view .LVU20
+ 101 0030 294B     		ldr	r3, .L13+16
+ 102 0032 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 103              		.loc 1 23 29 view .LVU21
+ 104 0034 002B     		cmp	r3, #0
+ 105 0036 2FD1     		bne	.L9
+ 106              		.loc 1 23 29 discriminator 1 view .LVU22
+ 107 0038 0122     		movs	r2, #1
+ 108              	.L6:
+ 109              		.loc 1 23 29 discriminator 4 view .LVU23
+ 110 003a 274B     		ldr	r3, .L13+16
+ 111 003c 1A70     		strb	r2, [r3]
+  24:Core/Src/it_handlers.c ****                 ModeChangedFlag = 1U;
+ 112              		.loc 1 24 17 is_stmt 1 view .LVU24
+ 113              		.loc 1 24 33 is_stmt 0 view .LVU25
+ 114 003e 274B     		ldr	r3, .L13+20
+ 115 0040 0122     		movs	r2, #1
+ 116 0042 1A70     		strb	r2, [r3]
+ 117              	.L5:
+  25:Core/Src/it_handlers.c ****             }
+  26:Core/Src/it_handlers.c ****         }
+  27:Core/Src/it_handlers.c ****     }
+  28:Core/Src/it_handlers.c **** 
+  29:Core/Src/it_handlers.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR9) != RESET) {
+ 118              		.loc 1 29 5 is_stmt 1 view .LVU26
+ 119              		.loc 1 29 9 is_stmt 0 view .LVU27
+ 120 0044 204B     		ldr	r3, .L13
+ 121 0046 5B69     		ldr	r3, [r3, #20]
+ 122              		.loc 1 29 8 view .LVU28
+ 123 0048 13F4007F 		tst	r3, #512
+ 124 004c 3AD0     		beq	.L11
+  30:Core/Src/it_handlers.c ****         WRITE_REG(EXTI->PR, EXTI_PR_PR9);
+ 125              		.loc 1 30 9 is_stmt 1 view .LVU29
+ 126 004e 1E4B     		ldr	r3, .L13
+ 127 0050 4FF40072 		mov	r2, #512
+ 128 0054 5A61     		str	r2, [r3, #20]
+  31:Core/Src/it_handlers.c **** 
+  32:Core/Src/it_handlers.c ****         if ((SystemTickMs - last_btn_tick[1]) >= DELAY_BUTTON_FILTER) {
+ 129              		.loc 1 32 9 view .LVU30
+ 130              		.loc 1 32 27 is_stmt 0 view .LVU31
+ 131 0056 1D4B     		ldr	r3, .L13+4
+ 132 0058 1B68     		ldr	r3, [r3]
+ 133              		.loc 1 32 42 view .LVU32
+ 134 005a 1D4A     		ldr	r2, .L13+8
+ 135 005c 5268     		ldr	r2, [r2, #4]
+ 136              		.loc 1 32 27 view .LVU33
+ 137 005e 9B1A     		subs	r3, r3, r2
+ 138              		.loc 1 32 12 view .LVU34
+ 139 0060 C72B     		cmp	r3, #199
+ 140 0062 2FD9     		bls	.L11
+  33:Core/Src/it_handlers.c ****             if (READ_BIT(GPIOF->IDR, (1UL << 9)) == RESET) {
+ 141              		.loc 1 33 13 is_stmt 1 view .LVU35
+ARM GAS  C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s 			page 4
+
+
+ 142              		.loc 1 33 17 is_stmt 0 view .LVU36
+ 143 0064 1B4B     		ldr	r3, .L13+12
+ 144 0066 1B69     		ldr	r3, [r3, #16]
+ 145              		.loc 1 33 16 view .LVU37
+ 146 0068 13F4007F 		tst	r3, #512
+ 147 006c 2AD1     		bne	.L11
+  34:Core/Src/it_handlers.c ****                 last_btn_tick[1] = SystemTickMs;
+ 148              		.loc 1 34 17 is_stmt 1 view .LVU38
+ 149              		.loc 1 34 34 is_stmt 0 view .LVU39
+ 150 006e 174B     		ldr	r3, .L13+4
+ 151 0070 1A68     		ldr	r2, [r3]
+ 152 0072 174B     		ldr	r3, .L13+8
+ 153 0074 5A60     		str	r2, [r3, #4]
+  35:Core/Src/it_handlers.c **** 
+  36:Core/Src/it_handlers.c ****                 if (CurrentMode == MODE_1) {
+ 154              		.loc 1 36 17 is_stmt 1 view .LVU40
+ 155              		.loc 1 36 33 is_stmt 0 view .LVU41
+ 156 0076 184B     		ldr	r3, .L13+16
+ 157 0078 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 158              		.loc 1 36 20 view .LVU42
+ 159 007a 7BB9     		cbnz	r3, .L8
+  37:Core/Src/it_handlers.c ****                     Mode1FreqIdx = (uint8_t)((Mode1FreqIdx + 1U) % 3U);
+ 160              		.loc 1 37 21 is_stmt 1 view .LVU43
+ 161              		.loc 1 37 60 is_stmt 0 view .LVU44
+ 162 007c 1848     		ldr	r0, .L13+24
+ 163 007e 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 164 0080 0133     		adds	r3, r3, #1
+ 165              		.loc 1 37 66 view .LVU45
+ 166 0082 184A     		ldr	r2, .L13+28
+ 167 0084 A2FB0312 		umull	r1, r2, r2, r3
+ 168 0088 02F4FF71 		and	r1, r2, #510
+ 169 008c 01EB5202 		add	r2, r1, r2, lsr #1
+ 170 0090 9B1A     		subs	r3, r3, r2
+ 171              		.loc 1 37 36 view .LVU46
+ 172 0092 DBB2     		uxtb	r3, r3
+ 173              		.loc 1 37 34 view .LVU47
+ 174 0094 0370     		strb	r3, [r0]
+ 175 0096 7047     		bx	lr
+ 176              	.L9:
+  23:Core/Src/it_handlers.c ****                 ModeChangedFlag = 1U;
+ 177              		.loc 1 23 29 discriminator 2 view .LVU48
+ 178 0098 0022     		movs	r2, #0
+ 179 009a CEE7     		b	.L6
+ 180              	.L8:
+  16:Core/Src/it_handlers.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR7) != RESET) {
+ 181              		.loc 1 16 1 view .LVU49
+ 182 009c 10B4     		push	{r4}
+ 183              	.LCFI0:
+ 184              		.cfi_def_cfa_offset 4
+ 185              		.cfi_offset 4, -4
+ 186              	.LBB2:
+  38:Core/Src/it_handlers.c ****                 } else {
+  39:Core/Src/it_handlers.c ****                     uint8_t idx = Mode2SelectedLed;
+ 187              		.loc 1 39 21 is_stmt 1 view .LVU50
+ 188              		.loc 1 39 29 is_stmt 0 view .LVU51
+ 189 009e 124B     		ldr	r3, .L13+32
+ 190 00a0 1A78     		ldrb	r2, [r3]	@ zero_extendqisi2
+ARM GAS  C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s 			page 5
+
+
+ 191 00a2 D2B2     		uxtb	r2, r2
+ 192              	.LVL0:
+  40:Core/Src/it_handlers.c ****                     Mode2FreqIdx[idx] = (uint8_t)((Mode2FreqIdx[idx] + 1U) % 3U);
+ 193              		.loc 1 40 21 is_stmt 1 view .LVU52
+ 194              		.loc 1 40 64 is_stmt 0 view .LVU53
+ 195 00a4 114C     		ldr	r4, .L13+36
+ 196 00a6 A35C     		ldrb	r3, [r4, r2]	@ zero_extendqisi2
+ 197              		.loc 1 40 70 view .LVU54
+ 198 00a8 0133     		adds	r3, r3, #1
+ 199              		.loc 1 40 76 view .LVU55
+ 200 00aa 0E49     		ldr	r1, .L13+28
+ 201 00ac A1FB0301 		umull	r0, r1, r1, r3
+ 202 00b0 01F4FF70 		and	r0, r1, #510
+ 203 00b4 00EB5101 		add	r1, r0, r1, lsr #1
+ 204 00b8 5B1A     		subs	r3, r3, r1
+ 205              		.loc 1 40 41 view .LVU56
+ 206 00ba DBB2     		uxtb	r3, r3
+ 207              		.loc 1 40 39 view .LVU57
+ 208 00bc A354     		strb	r3, [r4, r2]
+ 209              	.LBE2:
+  41:Core/Src/it_handlers.c ****                 }
+  42:Core/Src/it_handlers.c ****             }
+  43:Core/Src/it_handlers.c ****         }
+  44:Core/Src/it_handlers.c ****     }
+  45:Core/Src/it_handlers.c **** }
+ 210              		.loc 1 45 1 view .LVU58
+ 211 00be 5DF8044B 		ldr	r4, [sp], #4
+ 212              	.LCFI1:
+ 213              		.cfi_restore 4
+ 214              		.cfi_def_cfa_offset 0
+ 215 00c2 7047     		bx	lr
+ 216              	.LVL1:
+ 217              	.L11:
+ 218              		.loc 1 45 1 view .LVU59
+ 219 00c4 7047     		bx	lr
+ 220              	.L14:
+ 221 00c6 00BF     		.align	2
+ 222              	.L13:
+ 223 00c8 003C0140 		.word	1073822720
+ 224 00cc 00000000 		.word	SystemTickMs
+ 225 00d0 00000000 		.word	last_btn_tick
+ 226 00d4 00140240 		.word	1073878016
+ 227 00d8 00000000 		.word	CurrentMode
+ 228 00dc 00000000 		.word	ModeChangedFlag
+ 229 00e0 00000000 		.word	Mode1FreqIdx
+ 230 00e4 ABAAAAAA 		.word	-1431655765
+ 231 00e8 00000000 		.word	Mode2SelectedLed
+ 232 00ec 00000000 		.word	Mode2FreqIdx
+ 233              		.cfi_endproc
+ 234              	.LFE131:
+ 236              		.section	.text.EXTI1_IRQHandler,"ax",%progbits
+ 237              		.align	1
+ 238              		.global	EXTI1_IRQHandler
+ 239              		.syntax unified
+ 240              		.thumb
+ 241              		.thumb_func
+ 243              	EXTI1_IRQHandler:
+ARM GAS  C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s 			page 6
+
+
+ 244              	.LFB132:
+  46:Core/Src/it_handlers.c **** 
+  47:Core/Src/it_handlers.c **** /* Кнопка 3 (PG1, EXTI1): выбор настраиваемого светодиода во 2
+  48:Core/Src/it_handlers.c **** void EXTI1_IRQHandler(void)
+  49:Core/Src/it_handlers.c **** {
+ 245              		.loc 1 49 1 is_stmt 1 view -0
+ 246              		.cfi_startproc
+ 247              		@ args = 0, pretend = 0, frame = 0
+ 248              		@ frame_needed = 0, uses_anonymous_args = 0
+ 249              		@ link register save eliminated.
+  50:Core/Src/it_handlers.c ****     if (READ_BIT(EXTI->PR, EXTI_PR_PR1) != RESET) {
+ 250              		.loc 1 50 5 view .LVU61
+ 251              		.loc 1 50 9 is_stmt 0 view .LVU62
+ 252 0000 164B     		ldr	r3, .L18
+ 253 0002 5B69     		ldr	r3, [r3, #20]
+ 254              		.loc 1 50 8 view .LVU63
+ 255 0004 13F0020F 		tst	r3, #2
+ 256 0008 17D0     		beq	.L15
+  51:Core/Src/it_handlers.c ****         WRITE_REG(EXTI->PR, EXTI_PR_PR1);
+ 257              		.loc 1 51 9 is_stmt 1 view .LVU64
+ 258 000a 144B     		ldr	r3, .L18
+ 259 000c 0222     		movs	r2, #2
+ 260 000e 5A61     		str	r2, [r3, #20]
+  52:Core/Src/it_handlers.c **** 
+  53:Core/Src/it_handlers.c ****         if ((SystemTickMs - last_btn_tick[2]) >= DELAY_BUTTON_FILTER) {
+ 261              		.loc 1 53 9 view .LVU65
+ 262              		.loc 1 53 27 is_stmt 0 view .LVU66
+ 263 0010 134B     		ldr	r3, .L18+4
+ 264 0012 1B68     		ldr	r3, [r3]
+ 265              		.loc 1 53 42 view .LVU67
+ 266 0014 134A     		ldr	r2, .L18+8
+ 267 0016 9268     		ldr	r2, [r2, #8]
+ 268              		.loc 1 53 27 view .LVU68
+ 269 0018 9B1A     		subs	r3, r3, r2
+ 270              		.loc 1 53 12 view .LVU69
+ 271 001a C72B     		cmp	r3, #199
+ 272 001c 0DD9     		bls	.L15
+  54:Core/Src/it_handlers.c ****             if (READ_BIT(GPIOG->IDR, (1UL << 1)) == RESET) {
+ 273              		.loc 1 54 13 is_stmt 1 view .LVU70
+ 274              		.loc 1 54 17 is_stmt 0 view .LVU71
+ 275 001e 124B     		ldr	r3, .L18+12
+ 276 0020 1B69     		ldr	r3, [r3, #16]
+ 277              		.loc 1 54 16 view .LVU72
+ 278 0022 13F0020F 		tst	r3, #2
+ 279 0026 08D1     		bne	.L15
+  55:Core/Src/it_handlers.c ****                 last_btn_tick[2] = SystemTickMs;
+ 280              		.loc 1 55 17 is_stmt 1 view .LVU73
+ 281              		.loc 1 55 34 is_stmt 0 view .LVU74
+ 282 0028 0D4B     		ldr	r3, .L18+4
+ 283 002a 1A68     		ldr	r2, [r3]
+ 284 002c 0D4B     		ldr	r3, .L18+8
+ 285 002e 9A60     		str	r2, [r3, #8]
+  56:Core/Src/it_handlers.c **** 
+  57:Core/Src/it_handlers.c ****                 if (CurrentMode == MODE_2) {
+ 286              		.loc 1 57 17 is_stmt 1 view .LVU75
+ 287              		.loc 1 57 33 is_stmt 0 view .LVU76
+ 288 0030 0E4B     		ldr	r3, .L18+16
+ARM GAS  C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s 			page 7
+
+
+ 289 0032 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 290 0034 DBB2     		uxtb	r3, r3
+ 291              		.loc 1 57 20 view .LVU77
+ 292 0036 012B     		cmp	r3, #1
+ 293 0038 00D0     		beq	.L17
+ 294              	.L15:
+  58:Core/Src/it_handlers.c ****                     Mode2SelectedLed = (uint8_t)((Mode2SelectedLed + 1U) % LED_COUNT);
+  59:Core/Src/it_handlers.c ****                 }
+  60:Core/Src/it_handlers.c ****             }
+  61:Core/Src/it_handlers.c ****         }
+  62:Core/Src/it_handlers.c ****     }
+  63:Core/Src/it_handlers.c **** }...
+ 295              		.loc 1 63 1 view .LVU78
+ 296 003a 7047     		bx	lr
+ 297              	.L17:
+  58:Core/Src/it_handlers.c ****                     Mode2SelectedLed = (uint8_t)((Mode2SelectedLed + 1U) % LED_COUNT);
+ 298              		.loc 1 58 21 is_stmt 1 view .LVU79
+  58:Core/Src/it_handlers.c ****                     Mode2SelectedLed = (uint8_t)((Mode2SelectedLed + 1U) % LED_COUNT);
+ 299              		.loc 1 58 68 is_stmt 0 view .LVU80
+ 300 003c 0C49     		ldr	r1, .L18+20
+ 301 003e 0A78     		ldrb	r2, [r1]	@ zero_extendqisi2
+ 302 0040 0132     		adds	r2, r2, #1
+  58:Core/Src/it_handlers.c ****                     Mode2SelectedLed = (uint8_t)((Mode2SelectedLed + 1U) % LED_COUNT);
+ 303              		.loc 1 58 74 view .LVU81
+ 304 0042 03F1AA33 		add	r3, r3, #-1431655766
+ 305 0046 A3FB0203 		umull	r0, r3, r3, r2
+ 306 004a 9B08     		lsrs	r3, r3, #2
+ 307 004c 03EB4303 		add	r3, r3, r3, lsl #1
+ 308 0050 5800     		lsls	r0, r3, #1
+ 309 0052 131A     		subs	r3, r2, r0
+  58:Core/Src/it_handlers.c ****                     Mode2SelectedLed = (uint8_t)((Mode2SelectedLed + 1U) % LED_COUNT);
+ 310              		.loc 1 58 40 view .LVU82
+ 311 0054 DBB2     		uxtb	r3, r3
+  58:Core/Src/it_handlers.c ****                     Mode2SelectedLed = (uint8_t)((Mode2SelectedLed + 1U) % LED_COUNT);
+ 312              		.loc 1 58 38 view .LVU83
+ 313 0056 0B70     		strb	r3, [r1]
+ 314              		.loc 1 63 1 view .LVU84
+ 315 0058 EFE7     		b	.L15
+ 316              	.L19:
+ 317 005a 00BF     		.align	2
+ 318              	.L18:
+ 319 005c 003C0140 		.word	1073822720
+ 320 0060 00000000 		.word	SystemTickMs
+ 321 0064 00000000 		.word	last_btn_tick
+ 322 0068 00180240 		.word	1073879040
+ 323 006c 00000000 		.word	CurrentMode
+ 324 0070 00000000 		.word	Mode2SelectedLed
+ 325              		.cfi_endproc
+ 326              	.LFE132:
+ 328              		.section	.bss.last_btn_tick,"aw",%nobits
+ 329              		.align	2
+ 332              	last_btn_tick:
+ 333 0000 00000000 		.space	12
+ 333      00000000 
+ 333      00000000 
+ 334              		.text
+ 335              	.Letext0:
+ARM GAS  C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s 			page 8
+
+
+ 336              		.file 2 "D:/VUZovskoe/TsMPT/Tools/arm-none-eabi/include/machine/_default_types.h"
+ 337              		.file 3 "D:/VUZovskoe/TsMPT/Tools/arm-none-eabi/include/sys/_stdint.h"
+ 338              		.file 4 "CMSIS/Devices/STM32F4xx/Inc/STM32F429xx/stm32f429xx.h"
+ 339              		.file 5 "Core/Inc/main.h"
+ 340              		.file 6 "Core/Inc/..\\..\\CMSIS\\Devices\\STM32F4xx\\Inc\\stm32f4xx.h"
+ARM GAS  C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 it_handlers.c
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:21     .text.SysTick_Handler:00000000 $t
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:27     .text.SysTick_Handler:00000000 SysTick_Handler
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:45     .text.SysTick_Handler:0000000c $d
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:50     .text.EXTI9_5_IRQHandler:00000000 $t
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:56     .text.EXTI9_5_IRQHandler:00000000 EXTI9_5_IRQHandler
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:223    .text.EXTI9_5_IRQHandler:000000c8 $d
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:332    .bss.last_btn_tick:00000000 last_btn_tick
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:237    .text.EXTI1_IRQHandler:00000000 $t
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:243    .text.EXTI1_IRQHandler:00000000 EXTI1_IRQHandler
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:319    .text.EXTI1_IRQHandler:0000005c $d
+C:\Users\aleks\AppData\Local\Temp\ccFDQLUo.s:329    .bss.last_btn_tick:00000000 $d
+
+UNDEFINED SYMBOLS
+SystemTickMs
+CurrentMode
+ModeChangedFlag
+Mode1FreqIdx
+Mode2SelectedLed
+Mode2FreqIdx
